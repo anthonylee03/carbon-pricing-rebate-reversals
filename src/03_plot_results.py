@@ -59,7 +59,7 @@ fig.legend(handles=[Patch(color=blue,label="A   Equal dividend"), Patch(color=am
 fig.text(.06,.105,"Weighted percentiles    /    Box: 25–75    •    White line: median    •    Whiskers: 5–95")
 save(fig,"fig1_burden.png")
 
-rows = [r for r in read(TABLES/"cells.csv") if float(r["price"]) == price]
+rows = [r for r in read(TABLES/"cells.csv") if float(r["price"]) == price and r["design"] == "full"]
 fig = frame(2, "Who changes status under the targeted rebate?",
             f"Equal dividend → targeted rebate   •   EUR {price}/tCO₂   •   Weighted share of each region and quintile")
 axes = fig.subplots(1,2,sharey=True)
@@ -81,25 +81,33 @@ fig.colorbar(im, cax=fig.add_axes([.32,.145,.44,.025]), orientation="horizontal"
 save(fig,"fig2_reversals.png")
 
 rows = read(TABLES/"sensitivity.csv")
-fig = frame(3, "Reversal rates across carbon prices",
-            f"{CFG['draws']} paired draws   •   Points show medians and bars span the 5th to 95th percentiles.")
-ax = fig.subplots()
-fig.subplots_adjust(left=.12,right=.96,top=.68,bottom=.25)
-for i, (metric, color) in enumerate(zip(directions, [amber,blue])):
+points = read(TABLES/"national.csv")
+fig = frame(3, "Reversals under two funding rules",
+            f"Equal to targeted rebate   •   Both directions combined   •   {CFG['draws']} paired draws")
+axes = fig.subplots(1, 2, sharey=True)
+fig.subplots_adjust(left=.1, right=.97, top=.66, bottom=.30, wspace=.12)
+for ax, design, title in zip(axes, ["full","fixed"], ["Full revenue recycling","Fixed budget"]):
     lo, med, hi = 100*np.array([[float(r[k]) for k in ("p05","median","p95")]
-                              for r in rows if r["metric"]==metric]).T
-    x = np.arange(len(med)) + (.11 if i else -.11)
-    ax.errorbar(x,med,yerr=[med-lo,hi-med],color=color,fmt=["o","s"][i],ms=9,
-                capsize=7,lw=2,label=labels[i])
-    for xi, yi in zip(x,med):
-        ax.text(xi+.037,yi,f"{yi:.1f}%",va="center",color=color,weight="bold")
-ax.set_xticks(range(len(CFG["prices"])), CFG["prices"])
-ax.set_xlim(-.45,len(CFG["prices"])-.55)
-ax.set_ylim(bottom=0)
-ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
-ax.set_ylabel("Weighted share of households")
-ax.set_xlabel("Carbon price (EUR/tCO₂)")
-ax.grid(axis="y",color="#DFE6EB")
-ax.legend(loc="lower center",bbox_to_anchor=(.5,1),ncol=2,frameon=False)
-fig.text(.06,.108,"Rates coincide because costs and rebates scale proportionally with price in each draw.")
+                                for r in rows if r["metric"]=="reversal_rate"
+                                and r["design"]==design]).T
+    point = 100*np.array([float(r["reversal_rate"]) for r in points if r["design"]==design])
+    x = np.arange(len(med))
+    ax.errorbar(x+.09,med,yerr=[med-lo,hi-med],color=blue,fmt="o",ms=7,
+                capsize=6,lw=2,label="Monte Carlo median and 5th–95th percentiles")
+    ax.scatter(x-.09,point,marker="D",s=45,color=amber,label="Baseline")
+    ax.set_xticks(x,[f"{p} EUR\n" for p in CFG["prices"]])
+    for i in x:
+        for offset, color, value in [(-.185,amber,point[i]),(-.28,blue,med[i])]:
+            ax.text(i,offset,f"{value:.2f}%",color=color,transform=ax.get_xaxis_transform(),
+                    ha="center", weight="bold")
+    ax.set_xlim(-.45,len(x)-.55)
+    ax.set_ylim(0, 1.12*max(max(point),max(hi),32))
+    ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
+    ax.set_title(title,weight="bold",pad=10)
+    ax.grid(axis="y",color="#DFE6EB")
+axes[0].set_ylabel("Weighted household share")
+axes[0].text(-.45,-.185,"Base",ha="right",transform=axes[0].get_xaxis_transform(),color=amber)
+axes[0].text(-.45,-.28,"Median",ha="right",transform=axes[0].get_xaxis_transform(),color=blue)
+fig.legend(*axes[0].get_legend_handles_labels(),loc="center",bbox_to_anchor=(.5,.765),ncol=2,frameon=False)
+fig.text(.06,.108,"Prices per tCO₂. With full recycling, rebates track receipts closely. The fixed budget is set at baseline EUR 100/tCO₂.")
 save(fig,"fig3_intervals.png")

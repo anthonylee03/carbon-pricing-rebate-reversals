@@ -13,7 +13,7 @@ How do net burdens vary across regions and income quintiles, and what share of h
 ```text
 01  Generate and validate households
           ↓
-02  Compare equal and targeted rebates in 15 cells at three prices
+02  Compare equal and targeted rebates in 15 cells under two funding rules at three prices
           ↓
 04  Repeat with 500 paired draws of uncertain inputs
           ↓
@@ -25,7 +25,7 @@ Run `python run_all.py` with the dependencies installed. The runner rebuilds the
 ## Assumptions and measures
 
 - Incomes are lognormal. The generator assigns higher expected fuel shares to rural and lower-income households, with random variation within groups.
-- Baseline pass-through and recycling are both 100%. Prices are 50, 100 and 150 EUR/tCO₂. Household emissions are fixed across prices.
+- Baseline pass-through and recycling are both 100%. Prices are 50, 100 and 150 EUR/tCO₂. Assumed heating and commuting elasticities are −0.25 and −0.50. Full recycling tracks gross receipts. The fixed budget equals baseline receipts at EUR 100/tCO₂.
 - A pays equal amounts per household. B adds two shares for Q1–Q2 and half a share for rural households to a base of one share. Both spend the same weighted budget.
 - Net burden is cost less rebate, divided by annual income and multiplied by 100. Positive values count as losses. The Q5 minus Q1 mean gap measures relative progressivity in percentage points.
 - Each direction of change uses the entire group's household weight as denominator. The sum gives the total reversal rate.
@@ -34,25 +34,29 @@ Run `python run_all.py` with the dependencies installed. The runner rebuilds the
 
 Synthetic demo data for pipeline verification (not empirical policy estimates)
 
-At EUR 100/tCO₂ the simulated average gross cost is EUR 575.95. Under A the mean Q2 burden is −0.48% in metro areas and +0.03% in rural areas. Under B those means are −1.61% and −1.65%. The figure shows the variation behind those means.
+The following numbers are pipeline outputs under the stated synthetic assumptions. Figures 1 and 2 use full recycling at EUR 100/tCO₂. A switch from benefit to loss has a median burden change of +0.56 percentage points. The reverse direction has a median change of −1.49 points.
 
 ![Weighted distributions by region and quintile](outputs/figures/fig1_burden.png)
 
-In the baseline 23.12% of household weight moves from benefit to loss and 8.72% moves from loss to benefit. The total is 31.84% after rounding the unrounded sum. The maps locate these changes within each group.
-
 ![Two directions of change with a shared scale](outputs/figures/fig2_reversals.png)
 
-Varying pass-through, recycling and emissions gives median rates of 18.07% and 12.14% respectively. Within each draw, prices scale costs and rebates together, so the reversal rates coincide.
+| EUR/tCO₂ | Mean tonnes | Full reversal | Fixed reversal | Full filtered | Fixed filtered |
+|---:|---:|---:|---:|---:|---:|
+| 50 | 5.689 | 31.85% | 18.47% | 19.91% | 10.85% |
+| 100 | 5.623 | 31.94% | 31.94% | 26.66% | 26.66% |
+| 150 | 5.561 | 32.00% | 28.16% | 29.08% | 24.54% |
 
-![Median reversal rates and central 90 percent scenario intervals](outputs/figures/fig3_intervals.png)
+Filtered rates exclude households within ±0.1 percentage points of zero under either allocation from both numerator and denominator. At the reference price 80.80% of weight remains. Full recycling changes little because the budget follows receipts. The fixed budget exceeds receipts at EUR 50 and requires external financing. At EUR 100, Monte Carlo medians are 29.91% and 29.99%. The [stepwise comparison](outputs/tables/decomposition.csv) shows the largest change when household emissions shocks enter.
 
-[Cell estimates](outputs/tables/cells.csv) · [National estimates](outputs/tables/national.csv) · [Draws](outputs/tables/draws.csv) · [Intervals](outputs/tables/sensitivity.csv)
+![Baseline and simulated reversal rates by funding rule](outputs/figures/fig3_intervals.png)
+
+[Switch sizes](outputs/tables/changes.csv) · [Noise scenarios](outputs/tables/heterogeneity.csv) · [Cell estimates](outputs/tables/cells.csv) · [National estimates](outputs/tables/national.csv) · [Draws](outputs/tables/draws.csv) · [Intervals](outputs/tables/sensitivity.csv)
 
 Each CSV begins with one comment line. Skip it before parsing headers. Fields ending in pct are percentages, pp are percentage points and rates are fractions.
 
 ## Limits and next steps
 
-The exposure gradients and rebate rules are assumptions. The model omits behavior and indirect price effects. A future application would require documented household survey data, calibrated weights, locally validated conversion factors and consumption-based emission estimates.
+The exposure gradients and rebate rules are assumptions. Reversal rates depend strongly on assumed heterogeneity. For EUR 100 with full recycling the low, middle and high noise scenarios yield 33.49%, 31.94% and 27.25%. Demand responses are assumed, and the model omits indirect price effects and financing incidence. A future application would require documented household survey data, calibrated weights, locally validated conversion factors and consumption-based emission estimates.
 
 ## Reproduce
 

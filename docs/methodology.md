@@ -23,11 +23,14 @@ Clipping bounds simulated shares. Noise leaves variation within cells. Rural and
 
 ## Accounting assumptions
 
-For each price P in {50, 100, 150} EUR/tCO₂, let p denote pass-through, f the recycled fraction and z an emissions multiplier. Baseline p = f = z = 1. The assumed funding base is passed-through cost. This simplifying convention means changing p also changes funding.
+For carbon prices P of 50, 100 and 150 EUR/tCO₂, let p be consumer pass-through (baseline 1). Define D = 0.6 + 0.35s, H = 0.001yh and T = 0.001yt. With assumed fuel intensity 0.001 tCO₂/EUR the consumer price ratio is u = 1 + 0.001Pp. The household shock z is one at baseline.
 
-- Annual cost in EUR is Cᵢ = P eᵢ p zᵢ. The common fund is F = f Σᵢ wᵢ Cᵢ.
+- Demand assumption: heating elasticity α = −0.25 (range −0.40 to −0.10) and commuting elasticity β = −0.50 (range −0.80 to −0.20). These are illustrative inputs without empirical calibration.
+- Adjusted tonnes Eᵢ = eᵢ zᵢ (D + H u^α + T u^β)/(D + H + T). The nonfuel component D is fixed. The original household variation in eᵢ is preserved. As u rises, the two fuel components shrink at different rates.
+- Annual household cost Cᵢ = p P Eᵢ. Gross receipts G = P Σᵢ wᵢ Eᵢ. Suppliers absorb the unpassed amount outside this accounting. Net burden measures passed-through charges less transfers and omits changes in consumer surplus and other fuel spending.
+- Full recycling uses F = G. The fixed envelope uses F = baseline G at EUR 100/tCO₂ for the original sample, held constant across prices, draws and noise scales. A negative G − F requires outside funding. At EUR 50 the illustrative shortfall is about EUR 3.32 million across synthetic weights. The two budgets coincide at EUR 100 only at calibration. Both allocation rules use the same F within each scenario.
 - A uses aᵢ = 1. B uses aᵢ = 1 + 2 I(qᵢ ≤ 2) + 0.5 I(rᵢ = 2). A rural household in Q1 or Q2 receives 3.5 shares.
-- Each design pays Rᵢ = F aᵢ / Σⱼ wⱼ aⱼ. Thus Σᵢ wᵢ Rᵢ = F. Any residual stays outside the household model.
+- Each design pays Rᵢ = F aᵢ / Σⱼ wⱼ aⱼ. Thus Σᵢ wᵢ Rᵢ = F.
 - Net burden in EUR is Cᵢ − Rᵢ. The income share bᵢ = 100(Cᵢ − Rᵢ)/yᵢ is in percent. Negative denotes benefit and positive denotes loss. Absolute values up to 10⁻¹⁰ percentage points count as neutral for classification.
 
 ## Weighted indicators
@@ -36,8 +39,29 @@ For a group G define M(x) = Σᵢ∈G wᵢ xᵢ / Σᵢ∈G wᵢ. Report M(b) an
 
 Loss rate = M(I(b > ε)). Benefit to loss = M(I(bᴬ < −ε and bᴮ > ε)). Loss to benefit = M(I(bᴬ > ε and bᴮ < −ε)). Their sum is the reversal rate. All denominators include neutral households. CSV rates are fractions from 0 to 1. The national progressivity gap is M_Q5(b) − M_Q1(b) in percentage points. A positive gap indicates a larger mean relative net burden at the top. This endpoint comparison ignores middle quintiles.
 
-## Paired sensitivity analysis
+## Size of a switch and boundary check
 
-Assumption for each of 500 draws with seed 202607: independently sample p and f from Uniform(0.70, 1.00) and σ from Uniform(0.05, 0.30). Draw independent household multipliers zᵢ = exp(Normal(−σ²/2, σ)), conditional mean one. Recompute the fund in every run. All three prices and both designs share each draw. The national summary uses linearly interpolated 5th, 50th and 95th percentiles across draws with equal draw weights. These are scenario ranges. They do not measure sampling error.
+For each direction separately, changes.csv gives the weighted 5th, 25th, 50th, 75th and 95th percentiles of Δ = bᴮ − bᴬ in percentage points among switchers. The n column is an unweighted count. In cells.csv and national.csv, filtered rates exclude the union of |bᴬ| ≤ 0.1 and |bᴮ| ≤ 0.1 from numerator and denominator. Retained share reports remaining weight relative to all weight. An empty group has undefined filtered rates. This selection can itself change with price as burdens move away from zero.
 
-P and p multiply both cost and rebate, preserving signs for positive values apart from numerical ties. The fraction f and household shocks can change signs. Intervals need not center on the full-recycling baseline. No demand response, take-up friction, indirect prices, survey design, household equivalence adjustment or regional price variation is modeled.
+## Paired sensitivity and the gap from the baseline
+
+Assumption for each of 500 draws with seed 202607: draw p uniformly from 0.70 to 1.00, σ uniformly from 0.05 to 0.30 and each elasticity independently and uniformly over its stated range. Set independent household zᵢ = exp(Normal(−σ²/2, σ)), conditional mean one. Prices, budgets and allocation rules share shocks within each draw. Use linearly interpolated percentiles 5, 50 and 95 of each national metric, weighting draws equally. Total reversal rates are summed within draws before taking quantiles. These scenario intervals do not measure sampling uncertainty.
+
+At EUR 100, decomposition.csv adds one source of variation at a time. The following weighted total reversal percentages are pipeline outputs under those assumptions.
+
+| Inputs varied cumulatively | Full | Fixed |
+|---|---:|---:|
+| Point inputs | 31.94 | 31.94 |
+| Elasticities | 31.93 | 31.96 |
+| Also pass-through | 31.49 | 31.51 |
+| Also emissions shocks | 29.91 | 29.99 |
+
+A household switches when its cost lies strictly between its two rebates. Random elasticities alone barely change this ordering. Baseline pass-through is the upper endpoint of its range. Lower pass-through shifts costs relative to gross-receipt funding. Dispersion in emissions then moves some households into the switching interval and others out. In this sample the latter effect dominates, with the largest median drop at this step (1.58 and 1.52 percentage points). Mean-one shocks need not preserve threshold probabilities. This ordered comparison depends on interactions and the order chosen. It is not a causal attribution.
+
+The previous random refund fraction conflicts with full recycling and a strictly fixed envelope. We preserve it only as a separate stress_partial diagnostic multiplying each envelope by a common independent Uniform(0.70, 1.00) draw. It is excluded from Fig. 3 and the main intervals.
+
+## Heterogeneity and limits
+
+Reversal rates depend strongly on assumed heterogeneity. With the same seed, multiply the standard deviations for car dependence, both fuel shares and baseline log emissions by 0.5, 1 or 1.5 before clipping or exponentiation. Household incomes, weights, sizes and regions stay unchanged. At EUR 100 under full recycling, reversal rates are 33.49%, 31.94% and 27.25%. The lognormal multiplier has fixed log location, so changing dispersion can also shift mean emissions. This joint stress test does not identify separate causal effects.
+
+Full recycling largely offsets higher prices through larger transfers. Only changes in relative emissions shift baseline sign crossings there. A fixed envelope instead changes the ratio of transfers to costs directly. Elasticities are constant across households within each fuel. No indirect price effects, regional fuel prices, behavioral adaptation over time, survey inference or financing incidence are modeled.
