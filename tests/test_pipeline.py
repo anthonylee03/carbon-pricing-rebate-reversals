@@ -8,7 +8,7 @@ import pytest
 src = Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(src))
 from common import CFG, TABLES, read, sample, validate, quantiles
-from model import cells, metrics, simulate
+from model import cells, metrics, simulate, fixed_budget, emissions, DESIGNS
 
 d = sample()
 w = d["weight"]
@@ -16,10 +16,11 @@ w = d["weight"]
 
 @pytest.mark.parametrize("price", CFG["prices"])
 def test_budget(price):
-    for fraction in (1, .73):
-        cost, refunds, _ = simulate(d, price, .82, fraction)
+    for budget in (None, fixed_budget(d)):
+        cost, refunds, _ = simulate(d, price, .82, budget=budget)
+        target = np.sum(w*cost)/.82 if budget is None else budget
         for rebate in refunds:
-            assert np.sum(w*rebate) == pytest.approx(fraction*np.sum(w*cost), rel=1e-12)
+            assert np.sum(w*rebate) == pytest.approx(target, rel=1e-12)
 
 
 def test_seed():
@@ -41,7 +42,7 @@ def test_weights():
     assert len(groups) == 15
     assert sum(w[m].sum() for _,_,m in groups) == pytest.approx(w.sum())
     for p in CFG["prices"]:
-        rows = [r for r in read(TABLES/"cells.csv") if float(r["price"]) == p]
+        rows = [r for r in read(TABLES/"cells.csv") if float(r["price"]) == p and r["design"] == "full"]
         assert sum(float(r["weight_sum"]) for r in rows) == pytest.approx(w.sum())
 
 
@@ -76,8 +77,54 @@ def test_missing_value():
 
 def test_paired_intervals():
     draws = read(TABLES/"draws.csv")
-    assert len(draws) == CFG["draws"]*len(CFG["prices"])
+    assert len(draws) == CFG["draws"]*len(CFG["prices"])*len(DESIGNS)
     for r in read(TABLES/"sensitivity.csv"):
-        values = [float(x[r["metric"]]) for x in draws if x["price"]==r["price"]]
+        values = [float(x[r["metric"]]) for x in draws if x["price"]==r["price"] and x["design"]==r["design"]]
         np.testing.assert_allclose(np.quantile(values,[.05,.5,.95]),
                                    [float(r[k]) for k in ("p05","median","p95")])
+
+
+def pair(tons):
+    return dict(weight=np.ones(2), income=np.array([10000.,20000.]),
+                household_size=np.ones(2), region_type=np.array(["대도시"]*2),
+                heating_fuel_share=np.zeros(2), commute_fuel_share=np.zeros(2),
+                emission_intensity=np.array(tons), income_quintile=np.array([1,5]))
+
+
+def test_equal_tonnes_inverse_income():
+    # EUR 400 each minus a flat EUR 200, divided by the two incomes.
+    _, _, net = simulate(pair([4.,4.]), 100, budget=400.)
+    np.testing.assert_allclose(net[0], [2., 1.])
+
+
+def test_closed_form_targeting():
+    # EUR 400 collected, A = 200 each, B = 300 and 100.
+    tiny = pair([2.5,1.5])
+    cost, _, net = simulate(tiny, 100)
+    np.testing.assert_allclose(net, [[.5,-.25],[-.5,.25]])
+    m = metrics(tiny, cost, net, slice(None))
+    assert m["benefit_to_loss"] == m["loss_to_benefit"] == .5
+
+
+def test_boundary_denominator():
+    tiny = pair([2.,2.])
+    tiny["weight"] = np.array([1.,3.])
+    m = metrics(tiny, np.ones(2), np.array([[.1,-1.],[-1.,1.]]), slice(None))
+    assert m["retained_share"] == .75
+    assert m["filtered_benefit_to_loss"] == m["filtered_rate"] == 1.
+
+
+def test_demand():
+    np.testing.assert_allclose(emissions(d,0),d["emission_intensity"])
+    np.testing.assert_allclose(emissions(d,150,heating=0,commute=0),d["emission_intensity"])
+    assert np.all(np.diff([emissions(d,p) for p in CFG["prices"]],axis=0)<0)
+
+
+def test_design_contrast():
+    rows = read(TABLES/"national.csv")
+    fixed = [r for r in rows if r["design"]=="fixed"]
+    np.testing.assert_allclose([float(r["budget_eur"]) for r in fixed], fixed_budget(d))
+    for design in DESIGNS:
+        assert len({r["reversal_rate"] for r in rows if r["design"]==design}) > 1
+    for r in read(TABLES/"changes.csv"):
+        assert (float(r["p50_pp"]) > 0) == (r["direction"]=="benefit_to_loss")
