@@ -28,7 +28,7 @@ For carbon prices P of 50, 100 and 150 EUR/tCO₂, let p be consumer pass-throug
 - Demand assumption: heating elasticity α = −0.25 (range −0.40 to −0.10) and commuting elasticity β = −0.50 (range −0.80 to −0.20). These are illustrative inputs without empirical calibration.
 - Adjusted tonnes Eᵢ = eᵢ zᵢ (D + H u^α + T u^β)/(D + H + T). The nonfuel component D is fixed. The original household variation in eᵢ is preserved. As u rises, the two fuel components shrink at different rates.
 - Annual household cost Cᵢ = p P Eᵢ. Gross receipts G = P Σᵢ wᵢ Eᵢ. Suppliers absorb the unpassed amount outside this accounting. Net burden measures passed-through charges less transfers and omits changes in consumer surplus and other fuel spending.
-- Full recycling uses F = G. The fixed envelope uses F = baseline G at EUR 100/tCO₂ for the original sample, held constant across prices, draws and noise scales. A negative G − F requires outside funding. At EUR 50 the illustrative shortfall is about EUR 3.32 million across synthetic weights. The two budgets coincide at EUR 100 only at calibration. Both allocation rules use the same F within each scenario.
+- Full recycling uses F = G. The fixed envelope uses F = baseline G at EUR 100/tCO₂ for the original sample, held constant across prices, draws and noise scales. A negative G − F requires outside funding. At EUR 50 the illustrative shortfall is about EUR 3.32 million across synthetic weights. At EUR 100/tCO₂ both rules give identical baseline results by construction because they distribute the same gross receipts using the same allocation formulas. Simulated receipts can differ from the fixed amount in individual draws. Both allocation rules use the same F within each scenario.
 - A uses aᵢ = 1. B uses aᵢ = 1 + 2 I(qᵢ ≤ 2) + 0.5 I(rᵢ = 2). A rural household in Q1 or Q2 receives 3.5 shares.
 - Each design pays Rᵢ = F aᵢ / Σⱼ wⱼ aⱼ. Thus Σᵢ wᵢ Rᵢ = F.
 - Net burden in EUR is Cᵢ − Rᵢ. The income share bᵢ = 100(Cᵢ − Rᵢ)/yᵢ is in percent. Negative denotes benefit and positive denotes loss. Absolute values up to 10⁻¹⁰ percentage points count as neutral for classification.
@@ -49,7 +49,9 @@ Assumption for each of 500 draws with seed 202607: draw p uniformly from 0.70 to
 
 At EUR 100, decomposition.csv adds one source of variation at a time. The following weighted total reversal percentages are pipeline outputs under those assumptions.
 
-| Inputs varied cumulatively | Full | Fixed |
+**환급 재원 규칙 (Rebate funding rule)**
+
+| Inputs varied cumulatively | Full recycling | Fixed budget |
 |---|---:|---:|
 | Point inputs | 31.94 | 31.94 |
 | Elasticities | 31.93 | 31.96 |
@@ -62,6 +64,16 @@ The previous random refund fraction conflicts with full recycling and a strictly
 
 ## Heterogeneity and limits
 
-Reversal rates depend strongly on assumed heterogeneity. With the same seed, multiply the standard deviations for car dependence, both fuel shares and baseline log emissions by 0.5, 1 or 1.5 before clipping or exponentiation. Household incomes, weights, sizes and regions stay unchanged. At EUR 100 under full recycling, reversal rates are 33.49%, 31.94% and 27.25%. The lognormal multiplier has fixed log location, so changing dispersion can also shift mean emissions. This joint stress test does not identify separate causal effects.
+Reversal rates depend strongly on assumed heterogeneity. With the same seed, multiply the standard deviations for car dependence, both fuel shares and baseline log emissions by 0.5, 1 or 1.5 before clipping or exponentiation. Household incomes, weights, sizes and regions stay unchanged.
+
+The entries below are assumed standard deviations of the generator shocks, before clipping or exponentiation. The last column applies to the baseline log multiplier, separate from Monte Carlo σ.
+
+| Level | Scale | Car dependence | Heating share | Commuting share | Log emissions |
+|---|---:|---:|---:|---:|---:|
+| Low | 0.5× | 0.095 | 0.009 | 0.008 | 0.16 |
+| Baseline | 1.0× | 0.190 | 0.018 | 0.016 | 0.32 |
+| High | 1.5× | 0.285 | 0.027 | 0.024 | 0.48 |
+
+At EUR 100 under full recycling, reversal rates are 33.49%, 31.94% and 27.25%. The lognormal multiplier has fixed log location, so changing dispersion can also shift mean emissions. This joint stress test does not identify separate causal effects.
 
 Full recycling largely offsets higher prices through larger transfers. Only changes in relative emissions shift baseline sign crossings there. A fixed envelope instead changes the ratio of transfers to costs directly. Elasticities are constant across households within each fuel. No indirect price effects, regional fuel prices, behavioral adaptation over time, survey inference or financing incidence are modeled.

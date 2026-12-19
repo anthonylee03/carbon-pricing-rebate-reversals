@@ -25,7 +25,7 @@ Run `python run_all.py` with the dependencies installed. The runner rebuilds the
 ## Assumptions and measures
 
 - Incomes are lognormal. The generator assigns higher expected fuel shares to rural and lower-income households, with random variation within groups.
-- Baseline pass-through and recycling are both 100%. Prices are 50, 100 and 150 EUR/tCO₂. Assumed heating and commuting elasticities are −0.25 and −0.50. Full recycling tracks gross receipts. The fixed budget equals baseline receipts at EUR 100/tCO₂.
+- Baseline pass-through is 100%. Prices are 50, 100 and 150 EUR/tCO₂. Assumed heating and commuting elasticities are −0.25 and −0.50. Full recycling tracks gross receipts. The fixed budget equals baseline gross receipts at EUR 100/tCO₂, so the two funding rules give identical baseline results at that price by construction.
 - A pays equal amounts per household. B adds two shares for Q1–Q2 and half a share for rural households to a base of one share. Both spend the same weighted budget.
 - Net burden is cost less rebate, divided by annual income and multiplied by 100. Positive values count as losses. The Q5 minus Q1 mean gap measures relative progressivity in percentage points.
 - Each direction of change uses the entire group's household weight as denominator. The sum gives the total reversal rate.
@@ -40,15 +40,21 @@ The following numbers are pipeline outputs under the stated synthetic assumption
 
 ![Two directions of change with a shared scale](outputs/figures/fig2_reversals.png)
 
-| EUR/tCO₂ | Mean tonnes | Full reversal | Fixed reversal | Full filtered | Fixed filtered |
-|---:|---:|---:|---:|---:|---:|
-| 50 | 5.689 | 31.85% | 18.47% | 19.91% | 10.85% |
-| 100 | 5.623 | 31.94% | 31.94% | 26.66% | 26.66% |
-| 150 | 5.561 | 32.00% | 28.16% | 29.08% | 24.54% |
+징수액 전액 환급에서는 가격 수준에 따른 역전율 차이가 작고, 구조상 부호 패턴이 가격 규모에 크게 의존하지 않는다.
+역전율의 크기는 합성 데이터의 이질성 가정에 크게 좌우되며 실제 정책 추정치가 아니다.
 
-Filtered rates exclude households within ±0.1 percentage points of zero under either allocation from both numerator and denominator. At the reference price 80.80% of weight remains. Full recycling changes little because the budget follows receipts. The fixed budget exceeds receipts at EUR 50 and requires external financing. At EUR 100, Monte Carlo medians are 29.91% and 29.99%. The [stepwise comparison](outputs/tables/decomposition.csv) shows the largest change when household emissions shocks enter.
+| EUR/tCO₂ | 환급 재원 규칙 (Rebate funding rule) | Mean tonnes | Reversal rate | Filtered rate |
+|---:|---|---:|---:|---:|
+| 50 | Full recycling | 5.689 | 31.85% | 19.91% |
+| 50 | Fixed budget | 5.689 | 18.47% | 10.85% |
+| 100 | Full recycling | 5.623 | 31.94% | 26.66% |
+| 100 | Fixed budget | 5.623 | 31.94% | 26.66% |
+| 150 | Full recycling | 5.561 | 32.00% | 29.08% |
+| 150 | Fixed budget | 5.561 | 28.16% | 24.54% |
 
-![Baseline and simulated reversal rates by funding rule](outputs/figures/fig3_intervals.png)
+Filtered rates exclude households within ±0.1 percentage points of zero under either allocation from both numerator and denominator. At the reference price 80.80% of weight remains. Full recycling changes little because the budget follows receipts. The fixed budget exceeds receipts at EUR 50 and requires external financing. At EUR 100, Monte Carlo medians can differ because only full recycling follows simulated receipts (29.91% under full recycling and 29.99% under the fixed budget). The [stepwise comparison](outputs/tables/decomposition.csv) shows the largest change when household emissions shocks enter.
+
+![Baseline and simulated reversal rates by rebate funding rule (환급 재원 규칙)](outputs/figures/fig3_intervals.png)
 
 [Switch sizes](outputs/tables/changes.csv) · [Noise scenarios](outputs/tables/heterogeneity.csv) · [Cell estimates](outputs/tables/cells.csv) · [National estimates](outputs/tables/national.csv) · [Draws](outputs/tables/draws.csv) · [Intervals](outputs/tables/sensitivity.csv)
 

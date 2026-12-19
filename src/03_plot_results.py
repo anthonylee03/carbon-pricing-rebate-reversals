@@ -82,8 +82,13 @@ save(fig,"fig2_reversals.png")
 
 rows = read(TABLES/"sensitivity.csv")
 points = read(TABLES/"national.csv")
-fig = frame(3, "Reversals under two funding rules",
+fig = frame(3, "Reversals by rebate funding rule",
             f"Equal to targeted rebate   •   Both directions combined   •   {CFG['draws']} paired draws")
+from matplotlib import font_manager
+for family in ("Noto Sans CJK JP", "Noto Sans CJK KR", "Malgun Gothic", "Apple SD Gothic Neo"):
+    if family in font_manager.get_font_names():
+        fig.text(.94, .9, "환급 재원 규칙", family=family, ha="right", fontsize=14)
+        break
 axes = fig.subplots(1, 2, sharey=True)
 fig.subplots_adjust(left=.1, right=.97, top=.66, bottom=.30, wspace=.12)
 for ax, design, title in zip(axes, ["full","fixed"], ["Full revenue recycling","Fixed budget"]):
@@ -109,5 +114,5 @@ axes[0].set_ylabel("Weighted household share")
 axes[0].text(-.45,-.185,"Base",ha="right",transform=axes[0].get_xaxis_transform(),color=amber)
 axes[0].text(-.45,-.28,"Median",ha="right",transform=axes[0].get_xaxis_transform(),color=blue)
 fig.legend(*axes[0].get_legend_handles_labels(),loc="center",bbox_to_anchor=(.5,.765),ncol=2,frameon=False)
-fig.text(.06,.108,"Prices per tCO₂. With full recycling, rebates track receipts closely. The fixed budget is set at baseline EUR 100/tCO₂.")
+fig.text(.06, .11, f"The fixed budget equals baseline receipts at EUR {CFG['fixed_reference_price']}/tCO₂, so baseline rates match there by design.", fontsize=10.5)
 save(fig,"fig3_intervals.png")

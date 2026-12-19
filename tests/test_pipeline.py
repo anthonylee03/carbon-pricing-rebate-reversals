@@ -128,3 +128,14 @@ def test_design_contrast():
         assert len({r["reversal_rate"] for r in rows if r["design"]==design}) > 1
     for r in read(TABLES/"changes.csv"):
         assert (float(r["p50_pp"]) > 0) == (r["direction"]=="benefit_to_loss")
+
+
+def test_funding_rules_match_at_baseline_reference_price():
+    price = CFG["fixed_reference_price"]
+    cost, full_refunds, full_net = simulate(d, price)
+    _, fixed_refunds, fixed_net = simulate(d, price, budget=fixed_budget(d))
+    np.testing.assert_allclose(fixed_refunds, full_refunds, rtol=1e-12)
+    np.testing.assert_allclose(fixed_net, full_net, atol=1e-12)
+    full = metrics(d, cost, full_net, slice(None))
+    fixed = metrics(d, cost, fixed_net, slice(None))
+    assert fixed == pytest.approx(full, abs=1e-12)
