@@ -62,6 +62,26 @@ A household switches when its cost lies strictly between its two rebates. Random
 
 The previous random refund fraction conflicts with full recycling and a strictly fixed envelope. We preserve it only as a separate stress_partial diagnostic multiplying each envelope by a common independent Uniform(0.70, 1.00) draw. It is excluded from Fig. 3 and the main intervals.
 
+### Where the baseline falls in Figure 3
+
+The orange diamond is a deterministic scenario. The blue interval covers the middle 90% of simulated rates. Its endpoints need not enclose the diamond. Using unrounded outputs, the baseline exceeds the 95th percentile by 0.078, 0.083 and 0.089 percentage points under full recycling at EUR 50, 100 and 150 respectively. Under the fixed budget it exceeds that percentile by 1.142 points at EUR 50 and 0.086 at EUR 100. At EUR 150 the fixed baseline (28.16%) lies inside the interval (27.41%–31.45%).
+
+**Input positions.** Both elasticity ranges are symmetric around their baseline values. Pass-through is uniform and symmetric about 0.85, but its baseline of 1 is the upper endpoint. Every simulated change from that baseline is downward. Baseline additional volatility is zero, outside the simulated σ range of 0.05–0.30. Thus even symmetric parameter distributions need not center the experiment on the baseline.
+
+**Paired checks.** We replayed the 500 draws in `src/04_sensitivity.py` with seed 202607, changing one input at a time in `simulate`. The table shows the 95th percentile of total reversal rates. The fixed envelope always uses the original EUR 100 baseline.
+
+| Diagnostic | Fixed EUR 50 | Full EUR 100 | Fixed EUR 100 |
+|---|---:|---:|---:|
+| Original draws | 17.33% | 31.85% | 31.85% |
+| Hold pass-through at 1 | 18.44% | 32.05% | 32.05% |
+| Remove additional emissions shocks (z = 1) | 17.80% | 32.24% | 32.26% |
+| Vary only elasticities | 18.66% | 32.00% | 32.03% |
+| Substitute symmetric shocks of equal conditional variance | 17.38% | 31.77% | 31.79% |
+
+At EUR 50 the fixed budget already exceeds receipts. Lower pass-through reduces household charges while leaving both transfers unchanged. More charges fall below both rebates, narrowing the group that switches in this sample. Holding pass-through at 1 closes nearly all of the upper-end gap. At EUR 100, holding either pass-through or additional noise at baseline brings the baseline inside the interval. At EUR 150 under fixed funding, lower charges can move households into the switching interval instead.
+
+**Shock shape.** The lognormal multiplier has mean one, a median below one and a right tail. To check whether this asymmetry is necessary, we substituted a uniform multiplier on [1 − a, 1 + a] with a = √(3(exp(σ²) − 1)), using NumPy default_rng seeded with 55 plus the zero-based draw index. The gap persists with symmetric shocks. Dispersion and the nonlinear test of whether charges fall between rebates matter even without skew. This diagnostic also changes tail shape, so it cannot isolate a pure skewness effect. These checks leave the published simulation unchanged.
+
 ## Heterogeneity and limits
 
 Reversal rates depend strongly on assumed heterogeneity. With the same seed, multiply the standard deviations for car dependence, both fuel shares and baseline log emissions by 0.5, 1 or 1.5 before clipping or exponentiation. Household incomes, weights, sizes and regions stay unchanged.

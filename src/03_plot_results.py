@@ -19,7 +19,8 @@ labels = ["Benefit to loss", "Loss to benefit"]
 
 def frame(number, title, subtitle, size=(12, 6)):
     fig = plt.figure(figsize=size)
-    fig.text(.06, .9, f"{number:02}    {title}", weight="bold", fontsize=18)
+    label = "Fig. 3" if number == 3 else f"{number:02}"
+    fig.text(.06, .9, f"{label}    {title}", weight="bold", fontsize=18)
     fig.text(.06, .83, subtitle, fontsize=11)
     fig.text(.06, .04, NOTE, fontsize=10, color="#42576A")
     return fig
@@ -83,14 +84,9 @@ save(fig,"fig2_reversals.png")
 rows = read(TABLES/"sensitivity.csv")
 points = read(TABLES/"national.csv")
 fig = frame(3, "Reversals by rebate funding rule",
-            f"Equal to targeted rebate   •   Both directions combined   •   {CFG['draws']} paired draws")
-from matplotlib import font_manager
-for family in ("Noto Sans CJK JP", "Noto Sans CJK KR", "Malgun Gothic", "Apple SD Gothic Neo"):
-    if family in font_manager.get_font_names():
-        fig.text(.94, .9, "환급 재원 규칙", family=family, ha="right", fontsize=14)
-        break
+            f"Flat dividend vs. targeted rebate   •   Both directions combined   •   {CFG['draws']} paired draws")
 axes = fig.subplots(1, 2, sharey=True)
-fig.subplots_adjust(left=.1, right=.97, top=.66, bottom=.30, wspace=.12)
+fig.subplots_adjust(left=.12, right=.97, top=.66, bottom=.34, wspace=.12)
 for ax, design, title in zip(axes, ["full","fixed"], ["Full revenue recycling","Fixed budget"]):
     lo, med, hi = 100*np.array([[float(r[k]) for k in ("p05","median","p95")]
                                 for r in rows if r["metric"]=="reversal_rate"
@@ -111,8 +107,9 @@ for ax, design, title in zip(axes, ["full","fixed"], ["Full revenue recycling","
     ax.set_title(title,weight="bold",pad=10)
     ax.grid(axis="y",color="#DFE6EB")
 axes[0].set_ylabel("Weighted household share")
-axes[0].text(-.45,-.185,"Base",ha="right",transform=axes[0].get_xaxis_transform(),color=amber)
+axes[0].text(-.45,-.185,"Baseline",ha="right",transform=axes[0].get_xaxis_transform(),color=amber)
 axes[0].text(-.45,-.28,"Median",ha="right",transform=axes[0].get_xaxis_transform(),color=blue)
 fig.legend(*axes[0].get_legend_handles_labels(),loc="center",bbox_to_anchor=(.5,.765),ncol=2,frameon=False)
-fig.text(.06, .11, f"The fixed budget equals baseline receipts at EUR {CFG['fixed_reference_price']}/tCO₂, so baseline rates match there by design.", fontsize=10.5)
+fig.text(.06, .15, f"The fixed budget equals baseline receipts at EUR {CFG['fixed_reference_price']}/tCO₂, so baseline rates match there by design.", fontsize=10.5)
+fig.text(.06, .098, "At that price, lower pass-through and added emissions shocks shift the simulated medians below baseline.", fontsize=10.5)
 save(fig,"fig3_intervals.png")

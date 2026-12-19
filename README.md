@@ -34,27 +34,31 @@ Run `python run_all.py` with the dependencies installed. The runner rebuilds the
 
 Synthetic demo data for pipeline verification (not empirical policy estimates)
 
-The following numbers are pipeline outputs under the stated synthetic assumptions. Figures 1 and 2 use full recycling at EUR 100/tCO₂. A switch from benefit to loss has a median burden change of +0.56 percentage points. The reverse direction has a median change of −1.49 points.
+Under these synthetic assumptions, the share switching between benefit and loss at EUR 100/tCO₂ has a Monte Carlo median of **29.91%** (5th–95th percentiles **26.81%–31.85%**) with full recycling and **29.99%** (**26.99%–31.85%**) with a fixed budget. The intervals summarize 500 paired scenarios and do not measure sampling error.
+
+징수액 전액 환급에서는 가격 수준에 따른 역전율 차이가 작고, 구조상 부호 패턴이 가격 규모에 크게 의존하지 않는다.
+역전율의 크기는 합성 데이터의 이질성 가정에 크게 좌우되며 실제 정책 추정치가 아니다.
+
+| EUR/tCO₂ | 환급 재원 규칙 (Rebate funding rule) | Monte Carlo median | 5th–95th percentiles | Baseline (reference) |
+|---:|---|---:|---:|---:|
+| 50 | Full recycling | **29.88%** | 26.75%–31.77% | 31.85% |
+| 50 | Fixed budget | **12.80%** | 8.29%–17.33% | 18.47% |
+| 100 | Full recycling | **29.91%** | 26.81%–31.85% | 31.94% |
+| 100 | Fixed budget | **29.99%** | 26.99%–31.85% | 31.94% |
+| 150 | Full recycling | **29.95%** | 26.85%–31.91% | 32.00% |
+| 150 | Fixed budget | **29.63%** | 27.41%–31.45% | 28.16% |
+
+At EUR 100 the baseline rates match by design. Only full recycling follows simulated receipts. At EUR 50 the fixed budget exceeds baseline receipts and requires external financing. The [methods](docs/methodology.md#where-the-baseline-falls-in-figure-3) explain why a baseline can exceed the simulated 95th percentile.
+
+![Monte Carlo intervals and baseline reversal rates by rebate funding rule](outputs/figures/fig3_intervals.png)
+
+**Baseline details.** Figures 1 and 2 use full recycling at EUR 100/tCO₂. A switch from benefit to loss has a median burden change of +0.56 percentage points. The reverse direction has a median change of −1.49 points.
 
 ![Weighted distributions by region and quintile](outputs/figures/fig1_burden.png)
 
 ![Two directions of change with a shared scale](outputs/figures/fig2_reversals.png)
 
-징수액 전액 환급에서는 가격 수준에 따른 역전율 차이가 작고, 구조상 부호 패턴이 가격 규모에 크게 의존하지 않는다.
-역전율의 크기는 합성 데이터의 이질성 가정에 크게 좌우되며 실제 정책 추정치가 아니다.
-
-| EUR/tCO₂ | 환급 재원 규칙 (Rebate funding rule) | Mean tonnes | Reversal rate | Filtered rate |
-|---:|---|---:|---:|---:|
-| 50 | Full recycling | 5.689 | 31.85% | 19.91% |
-| 50 | Fixed budget | 5.689 | 18.47% | 10.85% |
-| 100 | Full recycling | 5.623 | 31.94% | 26.66% |
-| 100 | Fixed budget | 5.623 | 31.94% | 26.66% |
-| 150 | Full recycling | 5.561 | 32.00% | 29.08% |
-| 150 | Fixed budget | 5.561 | 28.16% | 24.54% |
-
-Filtered rates exclude households within ±0.1 percentage points of zero under either allocation from both numerator and denominator. At the reference price 80.80% of weight remains. Full recycling changes little because the budget follows receipts. The fixed budget exceeds receipts at EUR 50 and requires external financing. At EUR 100, Monte Carlo medians can differ because only full recycling follows simulated receipts (29.91% under full recycling and 29.99% under the fixed budget). The [stepwise comparison](outputs/tables/decomposition.csv) shows the largest change when household emissions shocks enter.
-
-![Baseline and simulated reversal rates by rebate funding rule (환급 재원 규칙)](outputs/figures/fig3_intervals.png)
+The [national table](outputs/tables/national.csv) also reports filtered baseline rates. These exclude households within ±0.1 percentage points of zero under either allocation from both numerator and denominator. At the reference price 80.80% of weight remains.
 
 [Switch sizes](outputs/tables/changes.csv) · [Noise scenarios](outputs/tables/heterogeneity.csv) · [Cell estimates](outputs/tables/cells.csv) · [National estimates](outputs/tables/national.csv) · [Draws](outputs/tables/draws.csv) · [Intervals](outputs/tables/sensitivity.csv)
 
