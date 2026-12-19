@@ -38,12 +38,12 @@ Synthetic demo data for pipeline verification (not empirical policy estimates)
 
 Under these synthetic assumptions, the share switching between benefit and loss at EUR 100/tCO₂ has a Monte Carlo median of **29.91%** (5th–95th percentiles **26.81%–31.85%**) with full recycling and **29.99%** (**26.99%–31.85%**) with a fixed budget. The intervals summarize 500 paired scenarios and do not measure sampling error.
 
-At the EUR 100/tCO₂ baseline, households that switched from benefit to loss saw a relatively small median change in net burden of +0.56 percentage points of income. The median change in the other direction was −1.49 percentage points. Under at least one rebate design, 19.20% of weighted households were within ±0.1 percentage points of zero. These households accounted for 32.5% of weighted reversals, so a substantial share of switches involved a small gain or loss near zero. Excluding these households from both the numerator and denominator lowered the [baseline reversal rate](outputs/tables/national.csv) from 31.94% to **26.66%** under both funding rules (`filtered_rate` = `0.26662404421681457`).
+At the EUR 100/tCO₂ baseline, households that switched from benefit to loss saw a relatively small median change in net burden of +0.56 percentage points of income. The median change in the other direction was −1.49 percentage points. Under at least one rebate design, 19.20% of weighted households were within ±0.1 percentage points of zero. These households accounted for 32.5% of weighted reversals, so a substantial share of switches involved a small gain or loss near zero. Excluding these households from both the numerator and denominator lowered the [baseline reversal rate](outputs/tables/national.csv) from 31.94% to **26.66%** under both funding rules (`filtered_rate` = `26.66%`).
 
 Under full revenue recycling, reversal rates differ little across price levels; by construction, the sign pattern depends only weakly on the price scale.
 The size of the reversal rates depends strongly on the assumed heterogeneity of the synthetic data. They are not empirical policy estimates.
 
-| EUR/tCO₂ | 환급 재원 규칙 (Rebate funding rule) | Monte Carlo median | 5th–95th percentiles | Baseline (reference) |
+| EUR/tCO₂ | Rebate funding rule | Monte Carlo median | 5th–95th percentiles | Baseline (reference) |
 |---:|---|---:|---:|---:|
 | 50 | Full recycling | **29.88%** | 26.75%–31.77% | 31.85% |
 | 50 | Fixed budget | **12.80%** | 8.29%–17.33% | 18.47% |
