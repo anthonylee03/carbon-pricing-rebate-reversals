@@ -1,8 +1,13 @@
 {
   "seed": 202606, "n": 12000,
   "prices": [50, 100, 150], "figure_price": 100,
-  "pass_through": 1.0, "refund_fraction": 1.0,
+  "pass_through": 1.0, "fixed_reference_price": 100,
+  "boundary_pp": 0.1, "noise_scales": [0.5, 1.0, 1.5],
+  "elasticity_assumption": {
+    "heating": -0.25, "commute": -0.5,
+    "heating_range": [-0.4, -0.1], "commute_range": [-0.8, -0.2]
+  },
   "low_income_bonus": 2.0, "rural_bonus": 0.5,
   "draws": 500, "pass_range": [0.7, 1.0],
-  "refund_range": [0.7, 1.0], "sigma_range": [0.05, 0.30]
+  "stress_refund_range": [0.7, 1.0], "sigma_range": [0.05, 0.30]
 }
