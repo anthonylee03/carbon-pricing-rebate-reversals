@@ -1,0 +1,12 @@
+# Synthetic demo data for pipeline verification (not empirical policy estimates)
+design,price,stage,median_reversal
+full,100,point,0.31935718044201145
+full,100,elasticities,0.3193289286550388
+full,100,plus_pass,0.31489726278765695
+full,100,joint,0.29911086414969457
+full,100,stress_partial,0.3061024066575163
+fixed,100,point,0.31935718044201145
+fixed,100,elasticities,0.3196025339218028
+fixed,100,plus_pass,0.31510139673979437
+fixed,100,joint,0.29989876665655246
+fixed,100,stress_partial,0.3065068738739309
